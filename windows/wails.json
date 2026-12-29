@@ -1,0 +1,19 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "MPX Userspace",
+  "outputfilename": "MPX-Userspace",
+  "frontend:install": "echo frontend-ready",
+  "frontend:build": "echo frontend-ready",
+  "frontend:dev:watcher": "",
+  "frontend:dev:serverUrl": "",
+  "author": {
+    "name": "MPX Userspace contributors"
+  },
+  "info": {
+    "companyName": "MPX Userspace contributors",
+    "productName": "MPX Userspace",
+    "productVersion": "1.0.0",
+    "copyright": "MPX Userspace contributors",
+    "comments": "MPX/4 userspace multipath client for Windows"
+  }
+}

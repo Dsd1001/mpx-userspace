@@ -1,0 +1,16 @@
+{
+  "schema_version": 4,
+  "kind": "tunnel",
+  "tunnel": {
+    "transport_key": "REPLACE_WITH_THE_64_HEX_KEY_OF_THE_LANDING",
+    "scheduler_mode": "auto",
+    "relays": [
+      {"host": "192.0.2.10", "port": 24001},
+      {"host": "198.51.100.20", "port": 24001}
+    ]
+  },
+  "local": [
+    {"name": "Home", "listen_port": 1081, "address": "home.example.com:8443"},
+    {"name": "Landing itself", "listen_port": 1082, "address": "127.0.0.1:8388"}
+  ]
+}

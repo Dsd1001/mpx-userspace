@@ -1,0 +1,7 @@
+{
+  "schema_version": 2,
+  "listen": "0.0.0.0:24001",
+  "transport_key": "REPLACE_WITH_64_HEX_CHARACTERS",
+  "max_sessions": 32,
+  "scheduler_mode": "auto"
+}

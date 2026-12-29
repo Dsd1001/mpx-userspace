@@ -1,0 +1,5 @@
+/build/
+/dist/
+/windows/build/bin/
+.DS_Store
+*.key
