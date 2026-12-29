@@ -18,7 +18,7 @@ python3 tests/macos/run.py [OUTPUT_DIR]     # macOS; also writes pictures of the
 cd windows; go test .                       # Windows
 ```
 
-The tests use loopback addresses only and do not touch an installed app, the Keychain or its preferences.
+The tests use loopback addresses only and do not touch an installed app, the Keychain or its preferences. GitHub Actions also runs `dist/install.sh` on Ubuntu: install, check and uninstall.
 
 ## Layout
 
@@ -28,13 +28,14 @@ engine/cmd/mpx-client    client engine: the Linux client, and inside both deskto
 engine/cmd/mpx-landing   exit program and its installer
 macos/                   SwiftUI app
 windows/                 Wails app
+scripts/install.sh       template of the exit's install script; build-linux.sh fills in version and checksums
 ```
 
 ## Releases
 
 1. Set the version in `VERSION`, `macos/Info.plist` (also raise `CFBundleVersion`), `windows/wails.json`, `windows/build/windows/info.json` and `engine/multipath/protocol.go`.
 2. Build everything and copy the Windows installer to `dist/`.
-3. `dist/install.sh` holds the checksums of the exit programs built with it; publish them together.
+3. `dist/install.sh` holds the checksums of the exit programs built with it; publish them together, from the same build. The command in the README and the tutorial works only once they are in the latest release.
 4. On macOS, run `MPX_UPDATE_KEY=/path/to/key scripts/sign-release.sh`.
 5. Publish the files of `dist/` as release `vVERSION`. Installed apps read `appcast.xml` and `windows-update.json` from the latest release.
 

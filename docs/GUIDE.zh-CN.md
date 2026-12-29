@@ -2,18 +2,43 @@
 
 第一次安装请看[从零开始的教程](TUTORIAL.zh-CN.md)。这里是更详细的说明。
 
-## 出口：mpx-landing
+## 出口
 
-一般用一键脚本 `install.sh` 安装，端口可以直接写在命令里：`bash install.sh install --port 24001`。
-
-脚本会核对程序的 SHA-256，并让系统在开机时加载 BBR。
-
-想自己控制每一步，可以直接使用程序：不带参数运行会进入中文菜单，也可以准备好配置文件安装（[示例](examples/landing.json)）：
+### 用一键脚本
 
 ```sh
-chmod 600 landing.json
-sudo ./mpx-landing-linux-amd64 install --config landing.json --yes --start
+curl -fsSLO https://github.com/Dsd1001/mpx-userspace/releases/latest/download/install.sh && bash install.sh
 ```
+
+不带参数会打开菜单，也可以直接写命令：
+
+| 命令 | 作用 |
+|---|---|
+| `bash install.sh install --port 24001` | 安装，不提问 |
+| `bash install.sh info` | 显示端口和密钥 |
+| `bash install.sh update` | 更新到最新版，密钥和端口不变 |
+| `bash install.sh uninstall` | 卸载，会问是否同时删除密钥；加 `--yes` 不提问，保留密钥 |
+
+安装时，脚本会：
+
+1. 下载对应的出口程序并核对 SHA-256。脚本旁边已经有这个文件时不下载。
+2. 生成随机密钥。上次卸载时保留了配置的，沿用原来的密钥。
+3. 加载 BBR，并设为开机加载。
+4. 安装成系统服务并启动。启动失败会自动撤销。
+5. 在正在使用的 ufw 或 firewalld 里放行端口。服务商的安全组要自己放行。
+
+`install.sh` 找不到了，重新运行上面那行命令就行，不影响已经装好的出口。
+
+### 直接使用出口程序
+
+脚本安装的是 `mpx-landing`，装好后可以直接运行，不带参数会进入它自己的菜单：
+
+| 命令 | 作用 |
+|---|---|
+| `sudo mpx-landing status`、`logs`、`doctor` | 状态、日志、环境检查 |
+| `sudo mpx-landing config --edit` | 修改端口、会话数量等设置 |
+| `sudo mpx-landing restart` | 重启 |
+| `sudo mpx-landing rollback` | 更新后不正常时，退回上一个版本 |
 
 | 内容 | 位置 |
 |---|---|
@@ -21,19 +46,23 @@ sudo ./mpx-landing-linux-amd64 install --config landing.json --yes --start
 | 配置 | `/etc/mpx-landing/config.json` |
 | 服务 | `mpx-landing.service` |
 
-常用命令：`status`、`logs`、`doctor`、`config --show-key`、`config --edit`、`restart`。
+不想用脚本，也可以准备好配置文件（[示例](examples/landing.json)）自己安装：
 
-升级：`sudo mpx-landing upgrade --source ./新文件 --sha256 <发布页的 SHA-256>`；不正常时 `sudo mpx-landing rollback`。
+```sh
+chmod 600 landing.json
+chmod +x mpx-landing-linux-amd64
+sudo ./mpx-landing-linux-amd64 install --config landing.json --yes --start
+```
 
-卸载：`sudo mpx-landing uninstall --yes`，加 `--purge` 会同时删除配置和密钥。
+### 说明
 
-一台设备占用一个会话，断开的会话最多保留 30 秒，`max_sessions` 要留出余量。防火墙需要放行监听端口，最好只允许中转机的地址。
+一台设备占用一个会话，断开的会话最多保留 30 秒，`max_sessions` 要留出余量。防火墙需要放行隧道端口，最好只允许中转机的地址。
 
 配置里的 `routes` 是可选的，用来给目的地起名字，客户端可以只报名字而不知道地址。桌面版不使用它。
 
 ## 中转机
 
-中转机只要把 TCP 端口原样转发到出口，用什么工具都可以。例如 HAProxy：
+中转机不用装 MPX 的任何程序，只要把一个 TCP 端口原样转发到「出口 IP:隧道端口」，服务商的端口转发、转发面板或其他工具都可以。自己配置的话，例如 HAProxy：
 
 ```text
 listen mpx
@@ -63,7 +92,7 @@ printf 'net.core.default_qdisc = fq\nnet.ipv4.tcp_congestion_control = bbr\n' | 
 sudo sysctl -p /etc/sysctl.d/99-bbr.conf
 ```
 
-`mpx-landing` 会自己为隧道连接选择 BBR，内核不支持时使用 CUBIC。用 nftables 转发的中转机不受这项设置影响。
+出口的隧道连接会自动使用 BBR，内核不支持时使用 CUBIC；上面的设置影响的是出口到目标的连接。用 nftables 转发的中转机不受这项设置影响。
 
 ## 桌面客户端
 
@@ -74,9 +103,11 @@ sudo sysctl -p /etc/sysctl.d/99-bbr.conf
 
 ## Linux 客户端：mpx-client
 
-配置文件与桌面版导出的相同（[示例](examples/client.json)），权限必须是 `0600`：
+从[发布页](https://github.com/Dsd1001/mpx-userspace/releases/latest)下载。配置文件与桌面版导出的相同（[示例](examples/client.json)），权限必须是 `0600`：
 
 ```sh
+chmod +x mpx-client-linux-amd64
+chmod 600 client.json
 ./mpx-client-linux-amd64 validate --config client.json
 ./mpx-client-linux-amd64 run --config client.json
 ```
@@ -107,8 +138,8 @@ WantedBy=multi-user.target
 
 | 现象 | 检查 |
 |---|---|
-| 所有线路都离线 | 出口 `sudo mpx-landing status` 是否在运行；防火墙；中转机是否转发到正确的端口 |
-| 提示认证失败 | 两端密钥是否相同 |
+| 所有线路都离线 | 出口运行 `bash install.sh`，看是不是「运行中」；安全组和防火墙；中转机是否转发到正确的端口 |
+| 提示认证失败 | 两端密钥是否相同，`bash install.sh info` 可以查看 |
 | 只有一台离线 | 那台中转机的转发和线路 |
 | 线路在线，某个落地打不开 | 在出口上测试能否连到目标地址；域名由出口解析 |
 | 下载慢 | 先单独测出口到目标的速度，再确认上面的 BBR 设置；看「线路」页哪台没有跑满 |
