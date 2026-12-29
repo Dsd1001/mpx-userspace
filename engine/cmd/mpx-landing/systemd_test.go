@@ -9,27 +9,30 @@ import (
 	"time"
 )
 
-func TestSystemdEnvironmentCannotRelaxOrdinaryFilePrivacy(t *testing.T) {
+func TestConfigOnStandardInput(t *testing.T) {
 	c, err := defaultConfig()
 	if err != nil {
 		t.Fatal(err)
 	}
-	directory := t.TempDir()
-	path := filepath.Join(directory, "config")
-	if err = os.WriteFile(path, configBytes(c), 0440); err != nil {
+	path := filepath.Join(t.TempDir(), "config")
+	if err = os.WriteFile(path, configBytes(c), 0600); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("CREDENTIALS_DIRECTORY", directory)
-	if _, err = readConfig(path); err == nil {
-		t.Fatal("environment variable bypassed ordinary file privacy")
-	}
-	if err = os.Chmod(path, 0600); err != nil {
-		t.Fatal(err)
-	}
-	if _, err = readConfig(path); err != nil {
-		t.Fatal(err)
+	stdin := os.Stdin
+	defer func() { os.Stdin = stdin }()
+	for mode, accepted := range map[os.FileMode]bool{0600: true, 0440: false} {
+		if err = os.Chmod(path, mode); err != nil {
+			t.Fatal(err)
+		}
+		if os.Stdin, err = os.Open(path); err != nil {
+			t.Fatal(err)
+		}
+		if got, e := readConfig("-"); (e == nil) != accepted || accepted && got.TransportKey != c.TransportKey {
+			t.Fatalf("%o: %v", mode, e)
+		}
 	}
 }
+
 func TestSystemdReadyNotification(t *testing.T) {
 	directory, err := os.MkdirTemp("/tmp", "mpx-notify-")
 	if err != nil {

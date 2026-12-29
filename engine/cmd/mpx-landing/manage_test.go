@@ -267,7 +267,7 @@ func TestInteractiveInstallAndCancel(t *testing.T) {
 	if _, err := m.owned(); err != nil {
 		t.Fatalf("interactive install not complete: %v\n%s", err, out.String())
 	}
-	c, err := loadSelected(m, options{}, false)
+	c, err := loadSelected(m, options{})
 	if err != nil {
 		t.Fatal(err)
 	}

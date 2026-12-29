@@ -21,7 +21,12 @@ The apps and the exit program are in Chinese.
 
 ## Getting started
 
-1. **Exit server**: run `sudo ./mpx-landing-linux-amd64`, choose 1 (install) and enter the listening address. Then choose 13 to show the 64-digit key.
+1. **Exit server**: run this line and press Enter at both questions. It shows the port and the key. Run `bash install.sh` again to see them, update or uninstall.
+
+   ```sh
+   curl -fsSLO https://github.com/Dsd1001/mpx-userspace/releases/latest/download/install.sh && bash install.sh
+   ```
+
 2. **Relays**: forward one TCP port unchanged to the exit's listening port.
 3. **Computer**: open MPX Userspace, enter the key and the IPv4 address and port of every relay under 设置 (settings), and save.
 4. Add a landing on the first page: local port, target address, target port. The exit makes the connection, so `127.0.0.1` is the exit server itself.
@@ -29,7 +34,7 @@ The apps and the exit program are in Chinese.
 
 To set up another computer, export the configuration in the settings and import it there. The file contains the key.
 
-The [guide](docs/GUIDE.zh-CN.md) (Chinese) covers the Linux client, relay examples, congestion control, upgrades and troubleshooting.
+There is a step-by-step [tutorial](docs/TUTORIAL.zh-CN.md) for beginners, and a [guide](docs/GUIDE.zh-CN.md) that covers the Linux client, relay examples, congestion control, upgrades and troubleshooting (both in Chinese).
 
 ## Security
 

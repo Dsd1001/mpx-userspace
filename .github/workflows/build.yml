@@ -26,6 +26,15 @@ jobs:
           go vet ./...
           go test ./... -count=1
       - run: ./scripts/build-linux.sh
+      - name: Install, check and remove the exit
+        working-directory: dist
+        run: |
+          bash install.sh install --port 24001
+          systemctl is-active mpx-landing
+          ss -Hltn 'sport = :24001' | grep -q LISTEN
+          bash install.sh info | grep -Eq '[0-9a-f]{64}'
+          bash install.sh uninstall --yes
+          ! systemctl is-active mpx-landing
       - uses: actions/upload-artifact@v4
         with:
           name: linux

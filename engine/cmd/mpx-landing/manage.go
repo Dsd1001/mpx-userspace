@@ -44,8 +44,10 @@ After=network-online.target
 Type=notify
 NotifyAccess=main
 TimeoutStartSec=20
-ExecStart=/usr/local/bin/mpx-landing server --config ${CREDENTIALS_DIRECTORY}/config --status-file /run/mpx-landing/status.json
-LoadCredential=config:/etc/mpx-landing/config.json
+ExecStart=/usr/local/bin/mpx-landing server --config - --status-file /run/mpx-landing/status.json
+# systemd opens the file as root; the service itself cannot read it.
+StandardInput=file:/etc/mpx-landing/config.json
+StandardOutput=journal
 DynamicUser=yes
 RuntimeDirectory=mpx-landing
 RuntimeDirectoryMode=0700
@@ -500,7 +502,7 @@ func (m *manager) setConfig(c Config) error {
 	if err = m.restartIf(active); err != nil {
 		return errors.Join(err, undo(), m.restartIf(active))
 	}
-	fmt.Fprintln(m.out, "配置已保存；运行中的服务已重启以重新加载 systemd credential。客户端需使用匹配的密钥和 Relay 端口。")
+	fmt.Fprintln(m.out, "配置已保存；运行中的服务已重启。客户端的密钥需要与这里一致。")
 	return nil
 }
 func (m *manager) upgrade(source, expected string) error {

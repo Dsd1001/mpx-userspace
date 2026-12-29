@@ -135,16 +135,18 @@ func decodeConfig(b []byte) (Config, error) {
 
 func readConfig(path string) (Config, error) {
 	var c Config
-	f, err := os.Open(path)
-	if err != nil {
-		return c, err
+	f, err := os.Stdin, error(nil)
+	if path != "-" {
+		if f, err = os.Open(path); err != nil {
+			return c, err
+		}
 	}
 	defer f.Close()
 	info, err := f.Stat()
 	if err != nil {
 		return c, err
 	}
-	if !info.Mode().IsRegular() || (info.Mode().Perm()&0077 != 0 && !systemdCredentialAllowed(path, info)) {
+	if !info.Mode().IsRegular() || info.Mode().Perm()&0077 != 0 {
 		return c, errors.New("配置包含传输密钥，必须是权限 0600/0400 的普通文件")
 	}
 	b, err := io.ReadAll(io.LimitReader(f, (64<<10)+1))

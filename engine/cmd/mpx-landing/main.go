@@ -88,19 +88,17 @@ func (t *terminal) configure(c Config) (Config, error) {
 	return c, c.validate()
 }
 
-func configPath(m *manager, o options, server bool) (string, error) {
+func configPath(m *manager, o options) (string, error) {
+	if o.config == "-" { // standard input
+		return o.config, nil
+	}
 	if o.config != "" {
 		return filepath.Abs(o.config)
 	}
-	if server {
-		if dir := os.Getenv("CREDENTIALS_DIRECTORY"); dir != "" {
-			return filepath.Join(dir, "config"), nil
-		}
-	}
 	return m.path(configRel, false)
 }
-func loadSelected(m *manager, o options, server bool) (Config, error) {
-	path, err := configPath(m, o, server)
+func loadSelected(m *manager, o options) (Config, error) {
+	path, err := configPath(m, o)
 	if err != nil {
 		return Config{}, err
 	}
@@ -122,7 +120,7 @@ func execute(ctx context.Context, command string, o options, t *terminal) error 
 	case "menu":
 		return menu(ctx, o, t)
 	case "server":
-		c, e := loadSelected(m, o, true)
+		c, e := loadSelected(m, o)
 		if e != nil {
 			return e
 		}
@@ -130,7 +128,7 @@ func execute(ctx context.Context, command string, o options, t *terminal) error 
 	case "install":
 		var c Config
 		if o.config != "" {
-			c, err = loadSelected(m, o, false)
+			c, err = loadSelected(m, o)
 		} else {
 			path, _ := m.path(configRel, false)
 			c, err = readConfig(path)
@@ -159,7 +157,7 @@ func execute(ctx context.Context, command string, o options, t *terminal) error 
 		}
 		return m.install(c, source, o.start)
 	case "config":
-		c, e := loadSelected(m, o, false)
+		c, e := loadSelected(m, o)
 		if e != nil {
 			return e
 		}
@@ -206,7 +204,7 @@ func execute(ctx context.Context, command string, o options, t *terminal) error 
 			return e
 		}
 		fmt.Fprintf(t.out, "已安装：%t；管理记录版本：%s；二进制 SHA-256：%s\n", record.Installed, record.Version, record.BinarySHA)
-		c, e := loadSelected(m, o, false)
+		c, e := loadSelected(m, o)
 		if e == nil {
 			fmt.Fprint(t.out, string(configBytes(c.redacted())))
 		}
@@ -244,7 +242,7 @@ func execute(ctx context.Context, command string, o options, t *terminal) error 
 		}
 		return err
 	case "doctor":
-		c, e := loadSelected(m, o, false)
+		c, e := loadSelected(m, o)
 		if e != nil {
 			return e
 		}

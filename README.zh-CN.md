@@ -19,7 +19,14 @@
 
 ## 开始使用
 
-1. **出口服务器**：运行 `sudo ./mpx-landing-linux-amd64`，选「安装/初始化」，填监听端口。装好后选「显示连接密钥」，记下 64 位密钥。
+**第一次用，请看[从零开始的教程](docs/TUTORIAL.zh-CN.md)。** 熟悉的话：
+
+1. **出口服务器**：运行下面这行，一路回车，记下显示的端口和密钥。以后再运行 `bash install.sh` 可以查看密钥、更新或卸载。
+
+   ```sh
+   curl -fsSLO https://github.com/Dsd1001/mpx-userspace/releases/latest/download/install.sh && bash install.sh
+   ```
+
 2. **中转机**：把一个 TCP 端口原样转发到出口的监听端口。
 3. **电脑**：打开 MPX Userspace，在「设置」里填写密钥和每台中转机的 IPv4 地址、端口，保存。
 4. 在首页「添加落地」：本地端口、目标地址、目标端口。目标由出口去连接，所以 `127.0.0.1` 指出口那台服务器自己。

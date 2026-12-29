@@ -1,8 +1,14 @@
 # 使用指南
 
+第一次安装请看[从零开始的教程](TUTORIAL.zh-CN.md)。这里是更详细的说明。
+
 ## 出口：mpx-landing
 
-不带参数运行会进入中文菜单；也可以准备好配置文件直接安装（[示例](examples/landing.json)）：
+一般用一键脚本 `install.sh` 安装，端口可以直接写在命令里：`bash install.sh install --port 24001`。
+
+脚本会核对程序的 SHA-256，并让系统在开机时加载 BBR。
+
+想自己控制每一步，可以直接使用程序：不带参数运行会进入中文菜单，也可以准备好配置文件安装（[示例](examples/landing.json)）：
 
 ```sh
 chmod 600 landing.json
